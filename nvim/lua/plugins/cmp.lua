@@ -103,7 +103,20 @@ return { -- Autocompletion
     cmdline = {
       keymap = {
         preset = 'inherit',
-        ['<CR>'] = { 'accept_and_enter', 'fallback' },
+        ['<Tab>'] = { 'select_next', 'fallback' },
+        ['<S-Tab>'] = { 'select_prev', 'fallback' },
+        -- Directory selected: accept it and keep completing. The inserted path ends
+        -- with "/" (a trigger character), so the menu reopens with its contents.
+        -- Anything else: accept and run the command.
+        ['<CR>'] = {
+          function(cmp)
+            local item = cmp.get_selected_item()
+            local text = item and (item.textEdit and item.textEdit.newText or item.label)
+            if text and text:sub(-1) == '/' then return cmp.accept() end
+          end,
+          'accept_and_enter',
+          'fallback',
+        },
       },
       completion = {
         menu = {
